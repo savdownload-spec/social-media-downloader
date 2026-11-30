@@ -114,7 +114,7 @@ export default function DmcaPage() {
             icon={<Mail className="w-5 h-5" />}
             tile="bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400"
             title="Where to send"
-            description={<>Submit notices via our <InfoCtaLink text="contact form" href="/contact" /> with subject line &quot;DMCA Notice&quot;, or email our designated agent at <a href="mailto:dmca@savdown.com" className="font-medium text-primary underline underline-offset-4">dmca@savdown.com</a>.</>}
+            description={<>Submit notices via our <InfoCtaLink text="contact form" href="/contact" /> with subject line &quot;DMCA Notice&quot;, or email our designated agent at <a href="mailto:dmca@getsavdown.com" className="font-medium text-primary underline underline-offset-4">dmca@getsavdown.com</a>.</>}
           />
           <InfoBlock
             icon={<Scale className="w-5 h-5" />}
