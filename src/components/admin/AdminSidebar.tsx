@@ -201,7 +201,7 @@ export function AdminSidebar({ onClose, collapsed, onToggleCollapse, badges, isA
         {groups.map((group) => (
           <div key={group.section}>
             {!collapsed && (
-              <p className="px-3 mb-2 text-[10px] font-semibold text-text-subtle uppercase tracking-[0.1em]">
+              <p className="px-3 py-2 mb-2 text-[10px] font-bold text-[#7C3AED] uppercase tracking-[0.1em] bg-[#F3E8FF] border-l-[3px] border-l-[#7C3AED] border border-[#E9D5FF] rounded-md dark:bg-purple-500/15 dark:border-purple-500/30 dark:border-l-purple-400">
                 {group.section}
               </p>
             )}
