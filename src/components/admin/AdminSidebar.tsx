@@ -31,6 +31,7 @@ import {
   Send,
   Image as ImageIcon,
   Mail,
+  Activity,
 } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { roleLabel, type SocialRole } from '@/lib/social/permissions';
@@ -68,6 +69,7 @@ const NAV_GROUPS: NavGroup[] = [
     section: 'Product',
     items: [
       { label: 'Tools', href: '/admin/tools', icon: Wrench },
+      { label: 'Health', href: '/admin/health', icon: Activity },
       { label: 'AI Image Generator', href: '/admin/ai-image', icon: Sparkles },
       { label: 'Usage', href: '/admin/usage', icon: BarChart3 },
       { label: 'Credits', href: '/admin/credits', icon: Coins },
