@@ -1,6 +1,7 @@
-﻿import { PolicyPage } from '@/components/layout/PolicyPage';
+﻿import { LegalPageLayout } from '@/components/layout/LegalPageLayout';
 import { buildMetadata } from '@/lib/seo';
 import { getComplianceSettings } from '@/lib/compliance-server';
+import { parsePolicyContent } from '@/lib/legal-parser';
 
 export const metadata = buildMetadata({
   title: 'Privacy Policy',
@@ -12,15 +13,16 @@ export const revalidate = 300;
 
 export default async function PrivacyPage() {
   const { business, policies } = await getComplianceSettings();
+  const sections = parsePolicyContent(policies.privacy);
 
   return (
-    <PolicyPage
+    <LegalPageLayout
       breadcrumb="Privacy Policy"
       title={<>Privacy <span className="text-gradient">Policy.</span></>}
       description="How GetSavDown handles account, tool, payment, analytics, and support information across the SavDown website and digital services."
       updated="26 November 2026"
       highlights={['Data collection explained', 'Payment records covered', 'Privacy contact provided']}
-      content={policies.privacy}
+      sections={sections}
       business={business}
     />
   );

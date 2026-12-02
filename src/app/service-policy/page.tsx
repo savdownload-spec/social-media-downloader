@@ -1,6 +1,7 @@
-import { PolicyPage } from '@/components/layout/PolicyPage';
+import { LegalPageLayout } from '@/components/layout/LegalPageLayout';
 import { buildMetadata } from '@/lib/seo';
 import { getComplianceSettings } from '@/lib/compliance-server';
+import { parsePolicyContent } from '@/lib/legal-parser';
 
 export const metadata = buildMetadata({
   title: 'Shipping & Service Delivery Policy',
@@ -12,15 +13,16 @@ export const revalidate = 300;
 
 export default async function ServicePolicyPage() {
   const { business, policies } = await getComplianceSettings();
+  const sections = parsePolicyContent(policies.service);
 
   return (
-    <PolicyPage
+    <LegalPageLayout
       breadcrumb="Shipping & Service Delivery Policy"
       title={<>Shipping &amp; <span className="text-gradient">Service Delivery.</span></>}
       description="GetSavDown provides digital services only. This policy explains online access, payment confirmation, subscription activation, purchased credits, and help with delivery delays."
       updated="26 November 2026"
       highlights={['No physical shipping', 'Digital activation', 'Support for delays']}
-      content={policies.service}
+      sections={sections}
       business={business}
     />
   );
