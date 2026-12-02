@@ -14,13 +14,16 @@ import { jsonLd, faqSchema } from '@/lib/seo';
 import { getPublicBlogPosts } from '@/lib/blog';
 import { homeFaqs } from '@/config/faqs';
 import { getToolStatuses } from '@/lib/toolStatuses';
+import { getPublishedReviews } from '@/lib/reviews-server';
 
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const [posts, toolStatuses] = await Promise.all([
+  const [posts, toolStatuses, featuredReviews, reviewSummary] = await Promise.all([
     getPublicBlogPosts(),
     getToolStatuses(),
+    getPublishedReviews({ featured: true, limit: 12 }),
+    getPublishedReviews({ limit: 1 }),
   ]);
 
   const toolStatusesObj = Object.fromEntries(toolStatuses);
@@ -28,14 +31,17 @@ export default async function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqSchema([...homeFaqs]))} />
-      <Hero />
+      <Hero rating={reviewSummary.averageRating} />
       <AllToolsGrid toolStatuses={toolStatusesObj} />
       <HowItWorks />
       <Features />
       <Security />
       <Compatibility />
       <UseCases />
-      <Testimonials />
+      <Testimonials
+        reviews={featuredReviews.reviews}
+        summary={{ averageRating: reviewSummary.averageRating, reviewCount: reviewSummary.reviewCount }}
+      />
       <CTASection />
       <LatestArticles posts={posts} />
       <FAQ />

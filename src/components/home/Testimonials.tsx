@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { Section, SectionHeading } from '@/components/layout/Section';
 import { Reveal } from '@/components/ui/Reveal';
 import { ReviewMarquee } from '@/components/reviews/ReviewMarquee';
@@ -10,35 +9,12 @@ import { Review } from '@/components/reviews/ReviewCard';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
-export function Testimonials() {
-  const [reviews, setReviews] = useState<Review[]>([]);
-  const [summary, setSummary] = useState<{ averageRating: number | null; reviewCount: number } | null>(null);
+type Props = {
+  reviews: Review[];
+  summary: { averageRating: number | null; reviewCount: number };
+};
 
-  useEffect(() => {
-    let cancelled = false;
-    // Fetch featured reviews for the marquee
-    fetch('/api/reviews?featured=true&limit=12')
-      .then((res) => res.json())
-      .then((data) => {
-        if (!cancelled && data?.ok) setReviews(data.data.reviews || []);
-      })
-      .catch(() => {});
-    // Fetch site-wide totals (limit=1 minimises payload — we only need aggregates)
-    fetch('/api/reviews?limit=1')
-      .then((res) => res.json())
-      .then((data) => {
-        if (!cancelled && data?.ok) {
-          setSummary({
-            averageRating: data.data.averageRating ?? null,
-            reviewCount: data.data.reviewCount ?? 0,
-          });
-        }
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+export function Testimonials({ reviews, summary }: Props) {
 
   return (
     <Section variant="default" id="testimonials">

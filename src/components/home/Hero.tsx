@@ -5,7 +5,7 @@ import { HeroToolkit } from '@/components/home/HeroToolkit';
 import { UniversalUrlInput } from '@/components/home/UniversalUrlInput';
 import { LiveRating } from '@/components/home/LiveRating';
 
-export function Hero() {
+export function Hero({ rating }: { rating: number | null }) {
   const trustBadges = [
     "Free Daily Credits",
     "No Ads",
@@ -140,7 +140,7 @@ export function Hero() {
                       </div>
                       <div>
                         <span className="inline-flex items-center gap-1 text-2xl font-bold tracking-tight text-gradient font-display md:text-3xl">
-                          {s.value === null ? <LiveRating /> : s.value}
+                          {s.value === null ? <LiveRating rating={rating} /> : s.value}
                           {s.star && s.value !== null && <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400 md:h-4 md:w-4" />}
                         </span>
                         <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.13em] text-text-muted">{s.label}</p>

@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { toolsBySlug } from '@/config/tools';
 import { getCatalogTool } from '@/config/catalog';
@@ -8,20 +9,15 @@ import { prisma } from '@/lib/prisma';
 import { getToolGuide } from '@/config/toolGuides';
 import { getToolPolicy } from '@/lib/downloaderPolicy';
 
-// This route used generateStaticParams() + dynamicParams = false to try to
-// prerender every tool page at build time, but it only ever returned
-// { slug }, never { locale }, back when this route lived under a
-// [locale] segment, and no ancestor route defined its own
-// generateStaticParams for that segment either. Without a locale to pair
-// each slug with, Next.js couldn't actually prerender any of these
-// (confirmed: a real `next build` produced zero prerendered tool pages),
-// and dynamicParams = false then hard-404d every single one of them in
-// production, completely inaccessible despite working fine in `next dev`,
-// which bypasses this restriction entirely. Locale routing is gone now,
-// but kept force-dynamic rather than reintroducing generateStaticParams,
-// the page's real work already happens client-side via /api/download
-// anyway, so there's no meaningful caching benefit being given up.
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
+
+const getToolStatus = cache(async (slug: string) => {
+  const config = await prisma.toolConfig.findUnique({
+    where: { slug },
+    select: { status: true },
+  }).catch(() => null);
+  return config?.status ?? 'LIVE';
+});
 
 const STATUS_BADGE: Record<string, string> = {
   COMING_SOON: '(Coming Soon)',
@@ -31,11 +27,7 @@ const STATUS_BADGE: Record<string, string> = {
 
 export async function generateMetadata({ params }: { params: { slug: string } }) {
   // Read persisted status so metadata reflects the tool's real state.
-  const config = await prisma.toolConfig.findUnique({
-    where: { slug: params.slug },
-    select: { status: true },
-  }).catch(() => null);
-  const status = config?.status ?? 'LIVE';
+  const status = await getToolStatus(params.slug);
   const guide = getToolGuide(params.slug);
 
   const tool = toolsBySlug.get(params.slug);
@@ -79,11 +71,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 
 export default async function Page({ params }: { params: { slug: string } }) {
   // Read persisted Admin status from DB; treat missing row as LIVE (fail-safe).
-  const config = await prisma.toolConfig.findUnique({
-    where: { slug: params.slug },
-    select: { status: true },
-  }).catch(() => null);
-  const status = config?.status ?? 'LIVE';
+  const status = await getToolStatus(params.slug);
 
   const page = resolveToolPage(params.slug, status);
   if (!page) return notFound();
